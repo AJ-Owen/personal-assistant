@@ -190,6 +190,26 @@ _PROCESSOR_LOCAL_TOOLS: list[dict[str, Any]] = [
 ]
 
 
+# MCP tools the processor is offered. Every tool definition is re-sent on every
+# turn, and the full MCP set (~24.6k tokens, mostly Todoist admin/analytics) was
+# the bulk of each run's input. This keeps everything plausibly useful for filing
+# and drops project/label/filter/workspace admin, analytics, and note delete/move
+# (the prompt forbids moving or deleting sources). A new MCP tool is NOT offered
+# here until added — add it if the processor needs it.
+_PROCESSOR_MCP_TOOLS = frozenset({
+    # Todoist — tasks
+    "find-tasks", "find-tasks-by-date", "find-completed-tasks", "fetch-object", "search",
+    "add-tasks", "update-tasks", "complete-tasks", "uncomplete-tasks", "reschedule-tasks",
+    "add-comments", "find-comments",
+    # Todoist — lookups for placing tasks
+    "find-projects", "find-sections", "find-labels",
+    # Vault
+    "search_notes", "read_note", "read_multiple_notes", "read_note_lines", "get_note_outline",
+    "list_directory", "get_notes_info", "get_vault_stats", "list_all_tags",
+    "write_note", "patch_note", "get_frontmatter", "update_frontmatter", "manage_tags",
+})
+
+
 def _build_system_prompt() -> str:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return llm.build_system_prompt(_PROCESS_INSTRUCTIONS.format(date=today))
@@ -315,7 +335,10 @@ async def process_inbox() -> None:
         inbox_has_entries, len(extra_context), len(task_adds),
     )
 
-    tools: list[dict[str, Any]] = [*_PROCESSOR_LOCAL_TOOLS, *mcp.tools()]
+    tools: list[dict[str, Any]] = [
+        *_PROCESSOR_LOCAL_TOOLS,
+        *(t for t in mcp.tools() if t["name"] in _PROCESSOR_MCP_TOOLS),
+    ]
 
     user_message = "Please process my inbox now."
     if extra_context.strip():

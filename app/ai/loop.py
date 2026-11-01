@@ -50,10 +50,20 @@ async def run_agent_loop(
             system=[{"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}],
             tools=tools,
             messages=messages,
+            # Auto-cache the conversation so far: each later turn reads the previous
+            # turns' tool results at the cache rate instead of re-paying full input.
+            # Only helps within one run — the 5-min TTL never spans runs.
+            cache_control={"type": "ephemeral"},
             **extra,
             **llm.FALLBACK_KWARGS,
         )
-        log.info("%s turn %d: stop_reason=%s", audit_source, turn, response.stop_reason)
+        u = getattr(response, "usage", None)
+        log.info(
+            "%s turn %d: stop_reason=%s usage in=%s cache_read=%s cache_write=%s out=%s",
+            audit_source, turn, response.stop_reason,
+            getattr(u, "input_tokens", None), getattr(u, "cache_read_input_tokens", None),
+            getattr(u, "cache_creation_input_tokens", None), getattr(u, "output_tokens", None),
+        )
         llm.log_stop(log, f"{audit_source} turn {turn}", response, max_tokens)
 
         content = llm.known_blocks(response.content)

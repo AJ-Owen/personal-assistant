@@ -81,3 +81,21 @@ async def test_noop_when_nothing_to_process(vault_tmp, obsidian_mcp_up, monkeypa
     client = _install(monkeypatch, [])
     await process_inbox()
     assert client.messages.calls == []
+
+
+@pytest.mark.asyncio
+async def test_processor_offered_only_allowlisted_mcp_tools(vault_tmp, obsidian_mcp_up, monkeypatch):
+    (vault_tmp / settings.inbox_filename).write_text("\n## ts\nbuy milk\n", encoding="utf-8")
+    offered = ["search_notes", "add-tasks", "delete_note", "move_note", "get-productivity-stats", "add-labels"]
+    monkeypatch.setattr(mcp, "tools", lambda: [{"name": n, "description": "", "input_schema": {}} for n in offered])
+    client = _install(monkeypatch, [
+        response("tool_use", tool_block("archive_inbox", {"processed_log": "# log"})),
+        response("end_turn", text_block("done")),
+    ])
+
+    await process_inbox()
+
+    names = {t["name"] for t in client.messages.calls[0]["tools"]}
+    assert {"read_inbox", "archive_inbox", "search_notes", "add-tasks"} <= names
+    assert names.isdisjoint({"delete_note", "move_note", "get-productivity-stats", "add-labels"})
+    assert client.messages.calls[0]["cache_control"] == {"type": "ephemeral"}

@@ -8,7 +8,7 @@ from app.handlers import audit
 
 @pytest.mark.parametrize("tool", [
     "find-tasks", "find-projects", "get-overview", "search", "fetch",
-    "read_note", "search_vault", "list_vault", "brave_web_search", "user-info",
+    "read_note", "search_vault", "list_vault", "list_directory", "user-info",
 ])
 def test_readonly_tools_not_mutating(tool):
     assert audit._is_mutating(tool) is False
