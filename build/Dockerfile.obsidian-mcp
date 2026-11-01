@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:24-slim
 RUN npm install -g supergateway @bitbonsai/mcpvault
 # MCPVault is a filesystem MCP server (stdio) operating directly on the vault at /vault —
 # no Obsidian plugin, no REST, no API key. supergateway wraps it as streamable HTTP on /mcp.
