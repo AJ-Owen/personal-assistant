@@ -22,7 +22,6 @@ _READONLY_TOOLS = {
     "read_inbox", "read_note", "read_multiple_notes", "search_vault",
     "search_notes", "list_vault", "list_directory", "list_all_tags",
     "get_frontmatter", "get_notes_info", "get_vault_stats",
-    "brave_web_search", "brave_local_search",
     "search", "fetch", "fetch-object", "list-workspaces", "user-info",
     "view-attachment", "analyze-project-health",
 }

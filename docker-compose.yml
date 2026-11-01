@@ -13,7 +13,6 @@ services:
       - ./data/assistant:/data
     depends_on:
       - todoist-mcp
-      - brave-search-mcp
       - obsidian-mcp
     restart: unless-stopped
     networks:
@@ -31,20 +30,6 @@ services:
     # Loopback-only publish so host-side Claude Code sessions can reach the MCP server.
     ports:
       - "127.0.0.1:3000:3000"
-    restart: unless-stopped
-    networks:
-      - frontend
-      - ai-network
-
-  brave-search-mcp:
-    build:
-      context: ./build
-      dockerfile: Dockerfile.brave-search-mcp
-    environment:
-      BRAVE_API_KEY: ${BRAVE_API_KEY}
-    # Loopback-only publish so host-side Claude Code sessions can reach the MCP server.
-    ports:
-      - "127.0.0.1:3001:3001"
     restart: unless-stopped
     networks:
       - frontend

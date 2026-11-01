@@ -8,11 +8,11 @@ A self-hosted AI assistant that captures voice and text notes, files them into a
 Pebble Index 01 ──►  POST /webhook  ──►  archive/capture/  (raw, immediate)
 Web UI      ──►  POST /webhook  ──►  archive/capture/  ──►  Claude agent
                                                       │
-                                    ┌───────────┬──┼──────────┬───────────┐
-                               vault write   Todoist  web search   ntfy push
+                                    ┌───────────┼──────────┐
+                               vault write   Todoist   ntfy push
 ```
 
-Every incoming note is appended verbatim to a dated raw-capture log (`archive/capture/`) the moment it arrives, before any model sees it — so a memo can never be lost, whatever the agent decides. Claude then runs in the background and files it: a structured note in the vault, a Todoist task, a web search, or all three. If it somehow picks nothing, the raw text is filed to `inbox.md` as `unfiled` and flagged in the activity feed.
+Every incoming note is appended verbatim to a dated raw-capture log (`archive/capture/`) the moment it arrives, before any model sees it — so a memo can never be lost, whatever the agent decides. Claude then runs in the background and files it: a structured note in the vault, a Todoist task, an answer pushed to your phone, or a combination. If it somehow picks nothing, the raw text is filed to `inbox.md` as `unfiled` and flagged in the activity feed.
 
 At 06:00 (local `TZ`) each day, a scheduled job (Claude Sonnet) stages the inbox, classifies and files each entry into its correct permanent home in the vault, and archives the staged entries verbatim. Memos arriving mid-run are untouched and handled the next cycle.
 
@@ -28,7 +28,7 @@ Speak or type naturally. The assistant infers intent from context — you don't 
 | `call the dentist tomorrow morning` | Todoist task, due tomorrow 9am |
 | `idea: build a hot composting bin` | Vault note in `notes/personal/wiki/` |
 | `Sam recommended Preply for Spanish lessons` | Creates `notes/personal/wiki/preply.md` with referral link; credits `[[Sam]]` as source |
-| `what's the best way to clean a cast iron pan?` | Web search, answer pushed to your phone and saved to the vault |
+| `what's the best way to clean a cast iron pan?` | Answered (vault first, then general knowledge), pushed to your phone and saved to the vault |
 | `Dad's birthday is March 12th` | Appended to `notes/personal/people/Dad.md` (aliases resolve "Dad" → his full name) |
 | `what do I know about Sam?` | Searches the vault, pushes the answer to your phone |
 | `project: redesign the garden` | Vault note + optional Todoist project |
@@ -47,7 +47,7 @@ Speak or type naturally. The assistant infers intent from context — you don't 
 
 ```bash
 cp .env.example .env
-# fill in ANTHROPIC_API_KEY, TODOIST_API_KEY, BRAVE_API_KEY
+# fill in ANTHROPIC_API_KEY, TODOIST_API_KEY
 docker compose up --build
 ```
 
@@ -91,7 +91,6 @@ The Pebble Index 01 posts `multipart/form-data` instead of JSON, with the transc
 | `INBOX_FILENAME` | `inbox.md` | File within vault to append captured entries |
 | `WEBHOOK_TOKEN` | `""` | Bearer token for auth; empty = disabled |
 | `TODOIST_API_KEY` | `""` | Todoist API token; passed to the MCP sidecar |
-| `BRAVE_API_KEY` | `""` | Brave Search API key; passed to the search sidecar |
 | `USER_CONTEXT_PATH` | `""` | Path to a markdown file with personal context for the prompt |
 | `OBSIDIAN_MCP_URL` | `http://obsidian-mcp:3002/mcp` | Vault filesystem MCP sidecar (replaced the old Local REST API path) |
 | `OBSIDIAN_REMOTE_PASSWORD` | `""` | Password for the obsidian-remote web UI |
@@ -111,7 +110,6 @@ The Pebble Index 01 posts `multipart/form-data` instead of JSON, with the transc
 |---|---|
 | `assistant` | Main FastAPI app |
 | `todoist-mcp` | Todoist MCP sidecar (task management) |
-| `brave-search-mcp` | Brave Search MCP sidecar (web search) |
 | `obsidian-remote` | Obsidian web UI (browse vault in browser) |
 
 ## Development

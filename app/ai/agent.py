@@ -49,14 +49,11 @@ seen: the capture request has already returned by the time you run. Call it when
 Do NOT notify for routine captures — a saved note or an added task needs no push. Keep messages to \
 1–3 sentences and make them self-contained; the user sees only the notification.
 
-**brave_web_search** — use when the user asks a factual or current-information question: \
-weather, news, definitions, "who is", "what is", "look up", "search for", "find out". \
-Before searching the web, consider whether the answer is already in the user's vault — if the question \
-is about their own life, notes, or people, use `search_notes`/`read_note` first. \
-After every search, call `write_to_vault` with label "lookup" to keep the finding, AND `notify_user` \
-with the answer. Never end your turn after a search without doing both. \
-If live data wasn't available (e.g. real-time flights, live prices), notify the user where to check \
-(e.g. "Check heathrow.com/departures for live departures.").
+**Questions** — there is no web search. If the user asks a factual question, check the vault first \
+(`search_notes`/`read_note`) when it is about their own life, notes, or people; otherwise answer from general \
+knowledge. Either way, call `write_to_vault` with label "lookup" to keep the answer, AND `notify_user` with it. \
+If the answer needs live or current data (weather, news, flights, prices), say you can't look that up and \
+suggest where to check.
 
 **Todoist tools** — tasks, to-dos, reminders, shopping/grocery items, appointments.
 - **Adding**: create a task in the correct project using the bare alphanumeric project ID from the user context \
@@ -150,9 +147,6 @@ def _summarize_action(tool: str, inp: dict) -> str | None:
     if tool == _NOTIFY_TOOL_NAME:
         msg = inp.get("message", "")
         return f"Notified: {msg[:60]}" + ("…" if len(msg) > 60 else "")
-
-    if tool in ("brave_web_search", "brave_local_search"):
-        return f"Searched: \"{inp.get('query', '')}\""
 
     if tool in ("write_note", "patch_note"):
         return f"Edited note: {inp.get('path', '')}"

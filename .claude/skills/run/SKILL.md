@@ -9,7 +9,7 @@ This is a Docker Compose stack. All services run in containers; there is no loca
 ## Prerequisites
 
 - Docker running
-- `.env` file present with at minimum `ANTHROPIC_API_KEY`, `TODOIST_API_KEY`, `BRAVE_API_KEY`
+- `.env` file present with at minimum `ANTHROPIC_API_KEY`, `TODOIST_API_KEY`
 - `TZ=Europe/London` must be set in `.env` for scheduling to fire at the right local time
 
 ## Start the stack
@@ -23,7 +23,7 @@ Wait for startup (~10s), then verify:
 ```bash
 docker compose ps
 # All services should show "running"
-# Expected: assistant, todoist-mcp, brave-search-mcp, obsidian-mcp, obsidian-remote
+# Expected: assistant, todoist-mcp, obsidian-mcp, obsidian-remote
 ```
 
 Check the assistant came up cleanly:
@@ -32,7 +32,6 @@ Check the assistant came up cleanly:
 docker compose logs assistant --tail=20
 # Look for: "Application startup complete"
 # Look for: "MCP connected http://todoist-mcp:3000/mcp"
-# Look for: "MCP connected http://brave-search-mcp:3001/mcp"
 # Look for: "MCP connected http://obsidian-mcp:3002/mcp"
 # Look for: "Scheduler started — inbox processing at 06:00 Europe/London, daily summary at 07:00 Europe/London"
 ```
@@ -79,7 +78,7 @@ shows `webhook tool call: write_to_vault ...`, and the memo lands in
 ## Manual trigger — inbox processing
 
 **Trigger via the live app's HTTP endpoint, not a standalone `python3 -c`.** The MCP
-sessions (Todoist, Brave, obsidian-mcp) are opened once in the app's lifespan startup and
+sessions (Todoist, obsidian-mcp) are opened once in the app's lifespan startup and
 live in `app/ai/mcp.py`. A fresh `python3 -c` process has never called
 `mcp.open_sessions()`, so no MCP tools are available — and the processor now refuses to
 run at all without the obsidian-mcp tools (the inbox is preserved). Always go through

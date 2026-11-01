@@ -122,7 +122,7 @@ async def open_sessions() -> None:
         return
 
     urls = [
-        u for u in [settings.todoist_mcp_url, settings.brave_search_mcp_url, settings.obsidian_mcp_url] if u
+        u for u in [settings.todoist_mcp_url, settings.obsidian_mcp_url] if u
     ]
 
     connections: list[_Connection] = []

@@ -10,7 +10,6 @@ class Settings(BaseSettings):
     webhook_token: str = ""
     todoist_api_key: str = ""
     todoist_mcp_url: str = "http://todoist-mcp:3000/mcp"
-    brave_search_mcp_url: str = "http://brave-search-mcp:3001/mcp"
     obsidian_mcp_url: str = "http://obsidian-mcp:3002/mcp"
     user_context_path: str = ""
     # ntfy push. Reached over the shared docker_proxy_network, so no egress from
